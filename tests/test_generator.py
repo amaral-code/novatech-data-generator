@@ -1,4 +1,5 @@
 import filecmp
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -104,11 +105,11 @@ def test_dirty_data_matches_its_answer_key(data):
 
 def test_same_seed_same_files(tmp_path):
     cfg = Config(leads=300, seed=1)
-    write(cfg, tmp_path / "a", ("csv", "parquet"))
-    write(cfg, tmp_path / "b", ("csv", "parquet"))
+    write(cfg, tmp_path / "a", ("csv", "parquet", "sqlite"))
+    write(cfg, tmp_path / "b", ("csv", "parquet", "sqlite"))
     files = sorted(p.relative_to(tmp_path / "a") for p in (tmp_path / "a").rglob("*")
                    if p.is_file())
-    assert len(files) == 27 * 2 + 1  # cada tabela nos dois formatos, mais o relatório
+    assert len(files) == 27 * 2 + 2  # cada tabela em CSV e Parquet, o banco e o relatório
     for name in files:
         assert filecmp.cmp(tmp_path / "a" / name, tmp_path / "b" / name, shallow=False), name
 
@@ -203,7 +204,7 @@ def test_version_matches_package_metadata(capsys):
 
 # ---------- SQLite e KPIs em SQL ----------
 
-SQL_DIR = __import__("pathlib").Path(__file__).parents[1] / "sql"
+SQL_DIR = Path(__file__).parents[1] / "sql"
 
 
 @pytest.fixture(scope="module")
