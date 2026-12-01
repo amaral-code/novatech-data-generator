@@ -199,3 +199,19 @@ def test_only_the_requested_format_is_written(tmp_path):
     assert len(list(tmp_path.rglob("*.parquet"))) == 27
     with pytest.raises(ValueError):
         write(Config(leads=200, seed=5), tmp_path, ("xlsx",))
+
+
+def test_command_line_end_to_end(tmp_path, capsys):
+    from novatech.__main__ import main
+    main(["--leads", "200", "--seed", "9", "--out", str(tmp_path), "--format", "parquet"])
+    assert len(list(tmp_path.rglob("*.parquet"))) == 27
+    assert (tmp_path / "relatorio.html").stat().st_size > 0
+    assert "clean/leads" in capsys.readouterr().out
+
+
+def test_version_matches_package_metadata(capsys):
+    import novatech
+    from novatech.__main__ import main
+    with pytest.raises(SystemExit):
+        main(["--version"])
+    assert capsys.readouterr().out.strip() == f"novatech {novatech.__version__}"
