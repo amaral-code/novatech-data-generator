@@ -1,5 +1,7 @@
 [English](README.en.md)
 
+[![CI](https://github.com/amaral-code/novatech-data-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/novatech-data-generator/actions/workflows/ci.yml)
+
 # NovaTech Data Generator
 
 Gerador de dados sintéticos de uma empresa SaaS B2B fictícia, a NovaTech: do lead ao cancelamento.
@@ -26,7 +28,13 @@ python -m novatech --leads 8000 --seed 42
 | `--start`, `--end` | 2023-01-01, 2026-11-30 | período simulado |
 | `--out` | `data` | pasta de saída |
 
-Saída: `data/clean/` (referência), `data/raw/` (com sujeira em contas, contatos e leads) e `data/quality_issues.csv` (gabarito). São 27 arquivos CSV, cerca de 7 MB, gerados em menos de 1 minuto.
+Saída: `data/clean/` (referência), `data/raw/` (com sujeira em contas, contatos e leads), `data/quality_issues.csv` (gabarito) e `data/relatorio.html`. São 27 arquivos CSV, cerca de 7 MB, gerados em menos de 1 minuto. Cada coluna está descrita no [dicionário de dados](docs/dicionario-de-dados.md).
+
+## Relatório
+
+Cada execução grava `data/relatorio.html`: um arquivo só, sem dependência nem internet, com os indicadores e os gráficos calculados das tabelas geradas. Passe o mouse nos gráficos para ver os valores; cada um tem também a versão em tabela.
+
+![Relatório gerado com seed 42](docs/relatorio.png)
 
 ## Modelo de dados
 
@@ -85,7 +93,7 @@ erDiagram
 pytest
 ```
 
-31 testes cobrem chaves únicas e estrangeiras, ordem das datas, nada acontecendo depois do cancelamento, sinais de negócio, gabarito de qualidade e reprodutibilidade.
+33 testes cobrem chaves únicas e estrangeiras, ordem das datas, nada acontecendo depois do cancelamento, sinais de negócio, gabarito de qualidade, reprodutibilidade e os números do relatório. O GitHub Actions roda tudo a cada push.
 
 ## Tecnologias
 

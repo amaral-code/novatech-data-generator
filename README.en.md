@@ -1,5 +1,7 @@
 [Português](README.md)
 
+[![CI](https://github.com/amaral-code/novatech-data-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/novatech-data-generator/actions/workflows/ci.yml)
+
 # NovaTech Data Generator
 
 Synthetic data generator for NovaTech, a fictional B2B SaaS company: from lead to churn.
@@ -26,9 +28,15 @@ python -m novatech --leads 8000 --seed 42
 | `--start`, `--end` | 2023-01-01, 2026-11-30 | simulated period |
 | `--out` | `data` | output folder |
 
-Output: `data/clean/` (reference), `data/raw/` (dirty accounts, contacts and leads) and `data/quality_issues.csv` (answer key). 27 CSV files, about 7 MB, generated in under 1 minute.
+Output: `data/clean/` (reference), `data/raw/` (dirty accounts, contacts and leads), `data/quality_issues.csv` (answer key) and `data/relatorio.html`. 27 CSV files, about 7 MB, generated in under 1 minute. Every column is described in the [data dictionary](docs/dicionario-de-dados.md) (Portuguese).
 
 Table and column names are in English. Category values and free text are in Brazilian Portuguese.
+
+## Report
+
+Every run writes `data/relatorio.html`: a single file with no dependencies or internet access, with KPIs and charts computed from the generated tables. Hover the charts for values; each one also has a table view.
+
+![Report generated with seed 42](docs/relatorio.png)
 
 ## Data model
 
@@ -73,7 +81,7 @@ See the diagram in the [Portuguese README](README.md#modelo-de-dados): campaigns
 pytest
 ```
 
-31 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key and reproducibility.
+33 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key, reproducibility and the report numbers. GitHub Actions runs them on every push.
 
 ## Stack
 
