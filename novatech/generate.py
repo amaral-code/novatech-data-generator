@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import report
 from .accounts import accounts, contacts
 from .catalog import campaigns, products, sales_reps
 from .config import Config
@@ -32,7 +33,10 @@ def generate(cfg: Config) -> dict[str, pd.DataFrame]:
 
 
 def write(cfg: Config, out: Path) -> dict[str, int]:
-    """Grava clean/ (referência) e raw/ (com sujeira). Devolve linhas por arquivo."""
+    """Grava clean/ (referência), raw/ (com sujeira) e relatorio.html.
+
+    Devolve as linhas de cada CSV.
+    """
     clean = generate(cfg)
     raw, issues = dirty(cfg, clean)
     outputs = {f"clean/{n}": df for n, df in clean.items()}
@@ -45,4 +49,6 @@ def write(cfg: Config, out: Path) -> dict[str, int]:
         path.parent.mkdir(parents=True, exist_ok=True)
         df.to_csv(path, index=False, encoding="utf-8", lineterminator="\n")
         counts[name] = len(df)
+    html = report.build(cfg, clean, issues)
+    (out / "relatorio.html").write_bytes(html.encode("utf-8"))
     return counts

@@ -30,6 +30,7 @@ def main(argv=None) -> None:
         if not name.startswith("raw/"):
             print(f"{name:40s}{rows:>8d}")
     print(f"Pronto em {time.perf_counter() - started:.1f}s. Arquivos em {args.out.resolve()}", file=sys.stderr)
+    print(f"Relatório: {(args.out / 'relatorio.html').resolve()}", file=sys.stderr)
 
 
 if __name__ == "__main__":
