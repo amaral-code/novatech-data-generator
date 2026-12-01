@@ -19,3 +19,18 @@ jobs:
       # prova que a linha de comando gera tudo, inclusive o relatório
       - run: python -m novatech --leads 2000 --out data --format csv parquet
       - run: test -s data/relatorio.html && test "$(ls data/clean/*.csv | wc -l)" -eq 13 && test "$(ls data/clean/*.parquet | wc -l)" -eq 13
+
+  # instala como um usuário faria, fora da pasta do código
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ".[parquet]"
+      - working-directory: ${{ runner.temp }}
+        run: |
+          novatech --version
+          novatech --leads 500 --format csv parquet --out saida
+          test "$(ls saida/clean/*.parquet | wc -l)" -eq 13
