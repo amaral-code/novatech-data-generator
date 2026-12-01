@@ -14,6 +14,17 @@ Projetos de CRM, análise e ciência de dados precisam de dados relacionados ent
 
 Um comando gera 13 tabelas coerentes, uma cópia "suja" delas e um gabarito dos erros injetados.
 
+### Instalar como pacote
+
+```bash
+pip install "novatech[parquet] @ git+https://github.com/amaral-code/novatech-data-generator@v1.0.0"
+novatech --leads 8000 --seed 42 --format csv parquet
+```
+
+Sem `[parquet]` a instalação fica menor e grava só CSV. Os outros projetos do portfólio instalam o gerador assim, fixando a versão.
+
+### Rodar a partir do código
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate        # Linux e macOS: source .venv/bin/activate
@@ -107,7 +118,7 @@ erDiagram
 pytest
 ```
 
-40 testes cobrem chaves únicas e estrangeiras, ordem das datas, nada acontecendo depois do cancelamento, sinais de negócio, gabarito de qualidade, reprodutibilidade nos dois formatos, tipos do Parquet e os números do relatório. O GitHub Actions roda tudo a cada push.
+42 testes cobrem chaves únicas e estrangeiras, ordem das datas, nada acontecendo depois do cancelamento, sinais de negócio, gabarito de qualidade, reprodutibilidade nos dois formatos, tipos do Parquet, a linha de comando e os números do relatório. O GitHub Actions roda os testes e instala o pacote numa máquina limpa a cada push.
 
 ## Tecnologias
 

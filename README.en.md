@@ -14,6 +14,17 @@ CRM, analytics and data science projects need related data with history over tim
 
 One command generates 13 consistent tables, a "dirty" copy of them and an answer key of the injected errors.
 
+### Install as a package
+
+```bash
+pip install "novatech[parquet] @ git+https://github.com/amaral-code/novatech-data-generator@v1.0.0"
+novatech --leads 8000 --seed 42 --format csv parquet
+```
+
+Without `[parquet]` the install is smaller and writes CSV only. The other portfolio projects install the generator this way, pinned to a version.
+
+### Run from source
+
 ```bash
 python -m venv .venv
 .venv\Scripts\activate        # Linux and macOS: source .venv/bin/activate
@@ -95,7 +106,7 @@ See the diagram in the [Portuguese README](README.md#modelo-de-dados): campaigns
 pytest
 ```
 
-40 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key, reproducibility in both formats, Parquet types and the report numbers. GitHub Actions runs them on every push.
+42 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key, reproducibility in both formats, Parquet types, the command line and the report numbers. GitHub Actions runs the tests and installs the package on a clean machine on every push.
 
 ## Stack
 
