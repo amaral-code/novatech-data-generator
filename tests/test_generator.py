@@ -120,10 +120,11 @@ def test_dirty_data_matches_its_answer_key(data):
 
 def test_same_seed_same_files(tmp_path):
     cfg = Config(leads=300, seed=1)
-    write(cfg, tmp_path / "a")
-    write(cfg, tmp_path / "b")
-    files = sorted(p.relative_to(tmp_path / "a") for p in (tmp_path / "a").rglob("*.csv"))
-    assert len(files) == 27
+    write(cfg, tmp_path / "a", ("csv", "parquet"))
+    write(cfg, tmp_path / "b", ("csv", "parquet"))
+    files = sorted(p.relative_to(tmp_path / "a") for p in (tmp_path / "a").rglob("*")
+                   if p.is_file())
+    assert len(files) == 27 * 2 + 1  # cada tabela nos dois formatos, mais o relatório
     for name in files:
         assert filecmp.cmp(tmp_path / "a" / name, tmp_path / "b" / name, shallow=False), name
 
@@ -160,3 +161,41 @@ def test_number_format_is_brazilian():
     assert num(1234567.891, 2) == "1.234.567,89"
     assert pct(0.2066) == "20,7%"
     assert brl(928579.4) == "R$ 928.579"
+
+
+@pytest.fixture(scope="module")
+def both_formats(tmp_path_factory):
+    out = tmp_path_factory.mktemp("formatos")
+    write(Config(leads=400, seed=3), out, ("csv", "parquet"))
+    return out
+
+
+@pytest.mark.parametrize("name", ["clean/leads", "clean/tickets", "clean/subscriptions",
+                                  "raw/contacts", "quality_issues"])
+def test_parquet_has_the_same_content_as_csv(both_formats, name):
+    from_csv = pd.read_csv(both_formats / f"{name}.csv", dtype=str, keep_default_na=False)
+    from_parquet = pd.read_parquet(both_formats / f"{name}.parquet")
+    assert list(from_parquet.columns) == list(from_csv.columns)
+    as_text = from_parquet.astype(object).where(from_parquet.notna(), "").astype(str)
+    pd.testing.assert_frame_equal(as_text, from_csv, check_dtype=False)
+
+
+def test_parquet_types_for_athena_and_spark(both_formats):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    def column_type(name, column):
+        return pq.read_schema(both_formats / f"clean/{name}.parquet").field(column).type
+
+    assert column_type("leads", "created_date") == pa.date32()
+    assert column_type("tickets", "opened_at") == pa.timestamp("ms")
+    assert column_type("tickets", "csat") == pa.int64()
+    assert column_type("opportunities", "amount") == pa.float64()
+
+
+def test_only_the_requested_format_is_written(tmp_path):
+    write(Config(leads=200, seed=5), tmp_path, ("parquet",))
+    assert not list(tmp_path.rglob("*.csv"))
+    assert len(list(tmp_path.rglob("*.parquet"))) == 27
+    with pytest.raises(ValueError):
+        write(Config(leads=200, seed=5), tmp_path, ("xlsx",))
