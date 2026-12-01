@@ -6,6 +6,7 @@ import pytest
 from novatech.config import Config
 from novatech.dirty import dirty
 from novatech.generate import generate, write
+from novatech.schema import FOREIGN_KEYS, PRIMARY_KEYS
 
 CFG = Config(leads=1500, seed=7)
 
@@ -15,30 +16,13 @@ def data():
     return generate(CFG)
 
 
-@pytest.mark.parametrize("table,key", [
-    ("accounts", "account_id"), ("contacts", "contact_id"), ("leads", "lead_id"),
-    ("opportunities", "opportunity_id"), ("subscriptions", "subscription_id"),
-    ("invoices", "invoice_id"), ("tickets", "ticket_id"), ("reviews", "review_id"),
-])
-def test_primary_keys_are_unique(data, table, key):
+@pytest.mark.parametrize("table,keys", PRIMARY_KEYS.items())
+def test_primary_keys_are_unique(data, table, keys):
     assert len(data[table]) > 0
-    assert data[table][key].is_unique
+    assert not data[table].duplicated(subset=keys).any()
 
 
-@pytest.mark.parametrize("child,column,parent,key", [
-    ("leads", "campaign_id", "campaigns", "campaign_id"),
-    ("leads", "owner_rep_id", "sales_reps", "rep_id"),
-    ("accounts", "source_lead_id", "leads", "lead_id"),
-    ("contacts", "account_id", "accounts", "account_id"),
-    ("opportunities", "account_id", "accounts", "account_id"),
-    ("opportunity_stage_history", "opportunity_id", "opportunities", "opportunity_id"),
-    ("opportunity_line_items", "opportunity_id", "opportunities", "opportunity_id"),
-    ("opportunity_line_items", "product_id", "products", "product_id"),
-    ("subscriptions", "opportunity_id", "opportunities", "opportunity_id"),
-    ("invoices", "account_id", "accounts", "account_id"),
-    ("tickets", "account_id", "accounts", "account_id"),
-    ("reviews", "account_id", "accounts", "account_id"),
-])
+@pytest.mark.parametrize("child,column,parent,key", FOREIGN_KEYS)
 def test_foreign_keys_exist(data, child, column, parent, key):
     assert data[child][column].isin(data[parent][key]).all()
 
@@ -215,3 +199,82 @@ def test_version_matches_package_metadata(capsys):
     with pytest.raises(SystemExit):
         main(["--version"])
     assert capsys.readouterr().out.strip() == f"novatech {novatech.__version__}"
+
+
+# ---------- SQLite e KPIs em SQL ----------
+
+SQL_DIR = __import__("pathlib").Path(__file__).parents[1] / "sql"
+
+
+@pytest.fixture(scope="module")
+def db(data, tmp_path_factory):
+    import sqlite3
+    from novatech.database import write_sqlite
+    raw, issues = dirty(CFG, data)
+    path = tmp_path_factory.mktemp("banco") / "novatech.db"
+    write_sqlite(path, data, raw, issues)
+    con = sqlite3.connect(path)
+    yield con
+    con.close()
+
+
+def run_sql(con, name):
+    return pd.read_sql((SQL_DIR / name).read_text(encoding="utf-8"), con)
+
+
+def test_database_keeps_every_row_and_key(db, data):
+    for table, df in data.items():
+        assert db.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0] == len(df)
+    db.execute("PRAGMA foreign_keys = ON")
+    assert db.execute("PRAGMA foreign_key_check").fetchall() == []
+    with pytest.raises(Exception, match="FOREIGN KEY"):
+        db.execute("INSERT INTO contacts (contact_id, account_id) VALUES ('CON-X', 'ACC-NAO-EXISTE')")
+    with pytest.raises(Exception, match="UNIQUE"):
+        db.execute("INSERT INTO leads (lead_id) VALUES ('LEA-000001')")
+    db.rollback()
+
+
+@pytest.fixture(scope="module")
+def kpis(data):
+    from novatech import report
+    return report.metrics(data, dirty(CFG, data)[1])
+
+
+def test_sql_conversion_matches_python(db, kpis):
+    assert run_sql(db, "01_conversao_de_leads.sql")["taxa_conversao"][0] == pytest.approx(kpis["conversion"], abs=1e-4)
+
+
+def test_sql_mrr_matches_python(db, kpis):
+    df = run_sql(db, "02_mrr_mensal.sql")
+    assert df["mrr"].tolist() == pytest.approx(kpis["mrr"].round(2).tolist())
+    assert df["clientes_ativos"].iloc[-1] == kpis["active"]
+    assert pd.isna(df["crescimento_mensal"].iloc[0])
+
+
+def test_sql_churn_matches_python(db, kpis):
+    assert run_sql(db, "03_churn_mensal.sql")["churn_mensal"][0] == pytest.approx(kpis["monthly_churn"], abs=1e-4)
+
+
+def test_sql_channels_match_python(db, kpis):
+    df = run_sql(db, "04_conversao_por_canal.sql").set_index("canal")
+    expected = kpis["by_channel"]
+    assert df["taxa_conversao"].reindex(expected.index).tolist() == pytest.approx(expected.tolist(), abs=1e-4)
+    assert df["posicao"].min() == 1
+
+
+def test_sql_funnel_matches_python(db, kpis):
+    df = run_sql(db, "05_funil_de_oportunidades.sql")
+    assert df["etapa"].tolist() == kpis["funnel"].index.tolist()
+    assert df["oportunidades"].tolist() == kpis["funnel"].tolist()
+    assert df["da_primeira_etapa"].iloc[0] == 1
+
+
+def test_sql_churn_signals_match_python(db, kpis):
+    df = run_sql(db, "06_sinais_de_churn.sql").set_index("grupo")
+    (_, t_stay, t_left, _), (_, r_stay, r_left, _), (_, l_stay, l_left, _) = kpis["compare"]
+    assert df.loc["ficou", "tickets_por_mes"] == pytest.approx(t_stay, abs=1e-4)
+    assert df.loc["cancelou", "tickets_por_mes"] == pytest.approx(t_left, abs=1e-4)
+    assert df.loc["ficou", "nota_media"] == pytest.approx(r_stay, abs=1e-4)
+    assert df.loc["cancelou", "nota_media"] == pytest.approx(r_left, abs=1e-4)
+    assert df.loc["ficou", "faturas_com_atraso"] == pytest.approx(l_stay, abs=1e-4)
+    assert df.loc["cancelou", "faturas_com_atraso"] == pytest.approx(l_left, abs=1e-4)
