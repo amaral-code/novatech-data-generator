@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# o GitHub não conta .sql na barra de linguagens por padrão
+*.sql linguist-detectable=true
