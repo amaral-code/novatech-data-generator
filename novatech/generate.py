@@ -9,6 +9,7 @@ from .accounts import accounts, contacts
 from .catalog import campaigns, products, sales_reps
 from .config import Config
 from .customers import customers, drop_after_churn
+from .database import write_sqlite
 from .dirty import dirty
 from .leads import leads
 from .opportunities import opportunities
@@ -32,7 +33,7 @@ def generate(cfg: Config) -> dict[str, pd.DataFrame]:
     }
 
 
-FORMATS = ("csv", "parquet")
+FORMATS = ("csv", "parquet", "sqlite")
 
 
 def for_parquet(df: pd.DataFrame) -> pd.DataFrame:
@@ -55,7 +56,8 @@ def for_parquet(df: pd.DataFrame) -> pd.DataFrame:
 def write(cfg: Config, out: Path, formats=("csv",)) -> dict[str, int]:
     """Grava clean/ (referência), raw/ (com sujeira) e relatorio.html.
 
-    Cada tabela sai em cada formato pedido. Devolve as linhas de cada tabela.
+    Cada tabela sai em cada formato pedido; sqlite junta tudo em novatech.db.
+    Devolve as linhas de cada tabela.
     """
     unknown = set(formats) - set(FORMATS)
     if unknown or not formats:
@@ -73,13 +75,19 @@ def write(cfg: Config, out: Path, formats=("csv",)) -> dict[str, int]:
     outputs["quality_issues"] = issues
 
     counts = {}
+    out.mkdir(parents=True, exist_ok=True)
     for name, df in outputs.items():
+        if not {"csv", "parquet"} & set(formats):
+            counts[name] = len(df)
+            continue
         (out / name).parent.mkdir(parents=True, exist_ok=True)
         if "csv" in formats:
             df.to_csv(out / f"{name}.csv", index=False, encoding="utf-8", lineterminator="\n")
         if "parquet" in formats:
             for_parquet(df).to_parquet(out / f"{name}.parquet", index=False)
         counts[name] = len(df)
+    if "sqlite" in formats:
+        write_sqlite(out / "novatech.db", clean, raw, issues)
     html = report.build(cfg, clean, issues)
     (out / "relatorio.html").write_bytes(html.encode("utf-8"))
     return counts

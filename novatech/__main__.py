@@ -1,4 +1,4 @@
-"""Linha de comando: python -m novatech --leads 8000 --seed 42 --format csv parquet"""
+"""Linha de comando: python -m novatech --leads 8000 --seed 42 --format csv parquet sqlite"""
 
 import argparse
 import sys
