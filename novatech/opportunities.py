@@ -1,6 +1,5 @@
 """Oportunidades, histórico de etapas e itens vendidos."""
 
-import numpy as np
 import pandas as pd
 
 from .config import Config, make_ids, sigmoid
@@ -44,7 +43,7 @@ def pick_products(rng, size: str, owned: set[str], expansion: bool) -> list[str]
     return chosen
 
 
-def _cycle(rng, cfg: Config, created: pd.Timestamp, win_prob: float):
+def _cycle(rng, created: pd.Timestamp, win_prob: float):
     """Simula a passagem pelas etapas. Devolve (histórico, fechamento, ganhou)."""
     won = bool(rng.random() < win_prob)
     reached = 4 if won else int(rng.choice([1, 2, 3, 4], p=[0.30, 0.28, 0.27, 0.15]))
@@ -69,7 +68,7 @@ def opportunities(cfg: Config, accounts: pd.DataFrame, reps: pd.DataFrame,
         created, expansion = acc.created_date, False
         while created <= cfg.end_ts:
             win_prob = sigmoid((0.45 if expansion else -0.35) + skill[acc.owner_rep_id])
-            stages, close, won = _cycle(rng, cfg, created, float(win_prob))
+            stages, close, won = _cycle(rng, created, float(win_prob))
             chosen = pick_products(rng, acc.company_size, owned, expansion)
             if not chosen:
                 break

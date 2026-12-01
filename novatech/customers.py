@@ -8,7 +8,7 @@ modelos precisam inferi-la pelos sinais, como numa empresa de verdade.
 import numpy as np
 import pandas as pd
 
-from .config import Config, make_ids, sigmoid
+from .config import Config, make_ids
 from .opportunities import WON
 from .texts import review_text, ticket_text
 
