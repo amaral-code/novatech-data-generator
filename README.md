@@ -142,6 +142,18 @@ O ganho está no tamanho e em ler só as colunas necessárias, que é o que o At
 - Os padrões acima foram **programados**. Um modelo treinado aqui os redescobre, o que demonstra método, não um achado sobre o mercado.
 - Os textos de tickets e avaliações são frases combinadas ao acaso, mais fáceis que texto real.
 - E-mails usam o domínio reservado `.example`. Nomes e telefones são fictícios.
+- Três limites apareceram ao analisar os dados em SQL no projeto 09:
+  - o motivo de perda é sorteado sem relação com a etapa, então não há padrão a descobrir ali;
+  - a prioridade do ticket não acelera o atendimento: o urgente demora mais, porque vem de cliente insatisfeito, cujo ticket é mais difícil;
+  - o custo das campanhas é baixo perto da receita, e não há custo do time de vendas, então CAC e payback saem otimistas demais.
+
+## Projetos que usam este gerador
+
+Todos os projetos do portfólio são da mesma empresa fictícia e instalam este pacote fixando a versão.
+
+| Projeto | O que faz com os dados |
+| --- | --- |
+| [sql-revops-analytics](https://github.com/amaral-code/sql-revops-analytics) | carrega no PostgreSQL (Supabase), responde 27 perguntas de negócio em SQL e limpa a cópia suja, medindo precisão e recall contra o gabarito |
 
 ## Testes
 

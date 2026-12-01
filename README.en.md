@@ -144,6 +144,18 @@ The gain is in size and in reading only the needed columns, which is what Athena
 - The patterns above were **programmed in**. A model trained here rediscovers them, which shows method, not a market insight.
 - Ticket and review texts are randomly combined sentences, easier than real text.
 - Emails use the reserved `.example` domain. Names and phones are fictional.
+- Analyzing the data in SQL (project 09) surfaced three limits:
+  - loss reasons are drawn at random regardless of stage, so there is no pattern to find there;
+  - ticket priority does not speed up support: urgent tickets take longer, because they come from unhappy customers whose tickets are harder;
+  - campaign costs are low relative to revenue and there is no sales team cost, so CAC and payback come out too optimistic.
+
+## Projects built on this generator
+
+Every portfolio project uses the same fictional company and installs this package pinned to a version.
+
+| Project | What it does with the data |
+| --- | --- |
+| [sql-revops-analytics](https://github.com/amaral-code/sql-revops-analytics) | loads it into PostgreSQL (Supabase), answers 27 business questions in SQL and cleans the dirty copy, measuring precision and recall against the answer key |
 
 ## Tests
 
