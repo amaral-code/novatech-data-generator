@@ -15,7 +15,8 @@ Synthetic data for NovaTech, a fictional B2B SaaS company, from lead to churn: 1
 - **13 consistent tables:** leads, accounts, contacts, opportunities with stage history, subscriptions, invoices, tickets and reviews in Portuguese.
 - **Real business signals in the data:** seasonality, conversion driven by profile and engagement, unhappy customers who open more tickets and churn more.
 - **Dirty copy with an answer key:** 4,444 logged issues (duplicates, malformed phones, invalid emails) to practice data quality.
-- **CSV or Parquet**, pip-installable, and byte-identical files for the same seed.
+- **SQL-ready:** SQLite database with primary and foreign keys, and the KPIs written in SQL (CTEs and window functions), checked against Python by tests.
+- **CSV, Parquet or SQLite**, pip-installable, and byte-identical files for the same seed.
 
 ## Results (seed 42, 8,000 leads)
 
@@ -46,7 +47,7 @@ One command generates the 13 tables, the dirty copy, the answer key and the repo
 ### Install as a package
 
 ```bash
-pip install "novatech[parquet] @ git+https://github.com/amaral-code/novatech-data-generator@v1.0.0"
+pip install "novatech[parquet] @ git+https://github.com/amaral-code/novatech-data-generator@v1.1.0"
 novatech --leads 8000 --seed 42 --format csv parquet
 ```
 
@@ -68,7 +69,7 @@ python -m novatech --format csv parquet   # both formats
 | `--seed` | 42 | the same seed produces identical files |
 | `--start`, `--end` | 2023-01-01, 2026-11-30 | simulated period |
 | `--out` | `data` | output folder |
-| `--format` | `csv` | `csv`, `parquet` or both |
+| `--format` | `csv` | one or more of `csv`, `parquet`, `sqlite` |
 
 Output: `data/clean/` (reference), `data/raw/` (dirty accounts, contacts and leads), `data/quality_issues.csv` (answer key) and `data/relatorio.html`. 27 CSV files, about 7 MB, generated in under 1 minute. Every column is described in the [data dictionary](docs/dicionario-de-dados.md) (Portuguese).
 
@@ -77,6 +78,27 @@ Table and column names are in English. Category values and free text are in Braz
 ### Report
 
 `data/relatorio.html` is a single file with no dependencies or internet access, with 5 KPIs and 9 charts computed from the generated tables: MRR, leads per month, conversion by channel, funnel, churned vs retained and the injected dirt. Hover the charts for values; each one also has a table view.
+
+## Query in SQL
+
+```bash
+novatech --format sqlite        # writes data/novatech.db
+```
+
+The database has the 13 tables with primary and foreign keys (SQLite itself rejects orphan rows on load), plus the dirty copies `raw_accounts`, `raw_contacts` and `raw_leads` and the `quality_issues` answer key. It opens in DBeaver, DB Browser for SQLite or any SQL client.
+
+The [`sql/`](sql) folder holds the report KPIs written in SQL, each with the business question and the definition at the top (comments in Portuguese):
+
+| Query | Question | Technique |
+| --- | --- | --- |
+| [01](sql/01_conversao_de_leads.sql) | What share of leads became customers? | conditional aggregation |
+| [02](sql/02_mrr_mensal.sql) | Monthly recurring revenue and growth | CTE, `LAG` |
+| [03](sql/03_churn_mensal.sql) | What share of customers churn per month? | CTE |
+| [04](sql/04_conversao_por_canal.sql) | Which channel brings the best-converting leads? | `RANK` |
+| [05](sql/05_funil_de_oportunidades.sql) | Where do opportunities drop out of the funnel? | `VALUES`, `FIRST_VALUE`, `LAG` |
+| [06](sql/06_sinais_de_churn.sql) | What separates churned from retained customers? | multiple CTEs, `LEFT JOIN` |
+
+A test runs every query and compares it with the number Python computes for the report. Each metric definition, and why it was chosen, is in the [metrics glossary](docs/metricas.md) (Portuguese).
 
 ## Data model
 
@@ -129,8 +151,8 @@ The gain is in size and in reading only the needed columns, which is what Athena
 pytest
 ```
 
-42 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key, reproducibility in both formats, Parquet types, the command line and the report numbers. GitHub Actions runs the tests and installs the package on a clean machine on every push.
+58 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key, reproducibility in both formats, Parquet types, SQLite keys, SQL KPIs matching Python, the command line and the report numbers. GitHub Actions runs the tests and installs the package on a clean machine on every push.
 
 ## Stack
 
-Python 3.11, pandas, numpy, Faker, pyarrow (Parquet), pytest, GitHub Actions.
+Python 3.11, SQL (SQLite), pandas, numpy, Faker, pyarrow (Parquet), pytest, GitHub Actions.

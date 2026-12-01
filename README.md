@@ -15,7 +15,8 @@ Dados sintéticos de uma empresa SaaS B2B fictícia, a NovaTech, do lead ao canc
 - **13 tabelas coerentes:** leads, contas, contatos, oportunidades com histórico de etapas, assinaturas, faturas, tickets e avaliações em português.
 - **Sinais de negócio de verdade nos dados:** sazonalidade, conversão por perfil e engajamento, cliente insatisfeito que abre mais tickets e cancela mais.
 - **Cópia suja com gabarito:** 4.444 problemas registrados (duplicatas, telefones fora do padrão, e-mails inválidos) para praticar qualidade de dados.
-- **CSV ou Parquet**, instalável por pip, e arquivos idênticos byte a byte com a mesma seed.
+- **Pronto para SQL:** banco SQLite com chaves primárias e estrangeiras e os KPIs escritos em SQL (CTE e window functions), conferidos contra o Python por teste.
+- **CSV, Parquet ou SQLite**, instalável por pip, e arquivos idênticos byte a byte com a mesma seed.
 
 ## Resultado (seed 42, 8.000 leads)
 
@@ -46,7 +47,7 @@ Um comando gera as 13 tabelas, a cópia suja, o gabarito dos erros e o relatóri
 ### Instalar como pacote
 
 ```bash
-pip install "novatech[parquet] @ git+https://github.com/amaral-code/novatech-data-generator@v1.0.0"
+pip install "novatech[parquet] @ git+https://github.com/amaral-code/novatech-data-generator@v1.1.0"
 novatech --leads 8000 --seed 42 --format csv parquet
 ```
 
@@ -68,13 +69,34 @@ python -m novatech --format csv parquet   # os dois formatos
 | `--seed` | 42 | mesma seed gera arquivos idênticos |
 | `--start`, `--end` | 2023-01-01, 2026-11-30 | período simulado |
 | `--out` | `data` | pasta de saída |
-| `--format` | `csv` | `csv`, `parquet` ou os dois |
+| `--format` | `csv` | um ou mais de `csv`, `parquet`, `sqlite` |
 
 Saída: `data/clean/` (referência), `data/raw/` (com sujeira em contas, contatos e leads), `data/quality_issues.csv` (gabarito) e `data/relatorio.html`. São 27 arquivos CSV, cerca de 7 MB, gerados em menos de 1 minuto. Cada coluna está descrita no [dicionário de dados](docs/dicionario-de-dados.md).
 
 ### Relatório
 
 `data/relatorio.html` é um arquivo só, sem dependência nem internet, com 5 indicadores e 9 gráficos calculados das tabelas geradas: MRR, leads por mês, conversão por canal, funil, quem cancelou x quem ficou e a sujeira injetada. Passe o mouse nos gráficos para ver os valores; cada um tem também a versão em tabela.
+
+## Consultar em SQL
+
+```bash
+novatech --format sqlite        # grava data/novatech.db
+```
+
+O banco tem as 13 tabelas com chaves primárias e estrangeiras (o próprio SQLite recusa linha órfã na carga), mais as cópias sujas `raw_accounts`, `raw_contacts` e `raw_leads` e o gabarito `quality_issues`. Abre no DBeaver, no DB Browser for SQLite ou em qualquer cliente de SQL.
+
+A pasta [`sql/`](sql) traz os KPIs do relatório escritos em SQL, cada um com a pergunta de negócio e a definição no topo:
+
+| Consulta | Pergunta | Técnica |
+| --- | --- | --- |
+| [01](sql/01_conversao_de_leads.sql) | Que fração dos leads virou cliente? | agregação condicional |
+| [02](sql/02_mrr_mensal.sql) | Quanto entra por mês e quanto cresce? | CTE, `LAG` |
+| [03](sql/03_churn_mensal.sql) | Que fração dos clientes cancela por mês? | CTE |
+| [04](sql/04_conversao_por_canal.sql) | Qual canal traz os leads que mais convertem? | `RANK` |
+| [05](sql/05_funil_de_oportunidades.sql) | Onde as oportunidades se perdem no funil? | `VALUES`, `FIRST_VALUE`, `LAG` |
+| [06](sql/06_sinais_de_churn.sql) | O que diferencia quem cancelou de quem ficou? | várias CTEs, `LEFT JOIN` |
+
+Um teste roda cada consulta e compara com o número que o Python calcula para o relatório. A definição de cada métrica, e por que ela foi escolhida, está no [glossário de métricas](docs/metricas.md).
 
 ## Modelo de dados
 
@@ -127,8 +149,8 @@ O ganho está no tamanho e em ler só as colunas necessárias, que é o que o At
 pytest
 ```
 
-42 testes cobrem chaves únicas e estrangeiras, ordem das datas, nada acontecendo depois do cancelamento, sinais de negócio, gabarito de qualidade, reprodutibilidade nos dois formatos, tipos do Parquet, a linha de comando e os números do relatório. O GitHub Actions roda os testes e instala o pacote numa máquina limpa a cada push.
+58 testes cobrem chaves únicas e estrangeiras, ordem das datas, nada acontecendo depois do cancelamento, sinais de negócio, gabarito de qualidade, reprodutibilidade nos dois formatos, tipos do Parquet, chaves do banco SQLite, KPIs em SQL iguais aos do Python, a linha de comando e os números do relatório. O GitHub Actions roda os testes e instala o pacote numa máquina limpa a cada push.
 
 ## Tecnologias
 
-Python 3.11, pandas, numpy, Faker, pyarrow (Parquet), pytest, GitHub Actions.
+Python 3.11, SQL (SQLite), pandas, numpy, Faker, pyarrow (Parquet), pytest, GitHub Actions.
