@@ -6,6 +6,7 @@ import time
 from datetime import date
 from pathlib import Path
 
+from . import __version__
 from .config import Config
 from .generate import FORMATS, write
 
@@ -20,6 +21,7 @@ def main(argv=None) -> None:
     parser.add_argument("--out", type=Path, default=Path("data"), help="pasta de saída (padrão: %(default)s)")
     parser.add_argument("--format", nargs="+", choices=FORMATS, default=["csv"], dest="formats",
                         help="um ou mais formatos de saída (padrão: csv)")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     args = parser.parse_args(argv)
     try:
         cfg = Config(args.leads, args.seed, args.start, args.end)
@@ -27,7 +29,10 @@ def main(argv=None) -> None:
         parser.error(str(error))
 
     started = time.perf_counter()
-    counts = write(cfg, args.out, args.formats)
+    try:
+        counts = write(cfg, args.out, args.formats)
+    except ValueError as error:
+        parser.error(str(error))
     for name, rows in counts.items():
         if not name.startswith("raw/"):
             print(f"{name:40s}{rows:>8d}")

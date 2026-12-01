@@ -60,6 +60,12 @@ def write(cfg: Config, out: Path, formats=("csv",)) -> dict[str, int]:
     unknown = set(formats) - set(FORMATS)
     if unknown or not formats:
         raise ValueError(f"formato inválido: {sorted(unknown)}; use {', '.join(FORMATS)}")
+    if "parquet" in formats:
+        # checa antes de gerar: falhar depois de 30s de geração seria pior
+        try:
+            import pyarrow  # noqa: F401
+        except ImportError:
+            raise ValueError('Parquet precisa do pyarrow: pip install "novatech[parquet]"') from None
     clean = generate(cfg)
     raw, issues = dirty(cfg, clean)
     outputs = {f"clean/{n}": df for n, df in clean.items()}

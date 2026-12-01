@@ -1,3 +1,39 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "novatech"
+dynamic = ["version"]
+description = "Dados sintéticos de uma SaaS B2B fictícia: 13 tabelas relacionadas, cópia suja com gabarito e relatório HTML."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Miguel Amaral" }]
+requires-python = ">=3.11"
+# Pisos nas versões em que os testes rodam; requirements.txt fixa as exatas.
+dependencies = [
+    "Faker>=40",
+    "numpy>=2.3",
+    "pandas>=3.0",
+]
+keywords = ["synthetic-data", "crm", "revops", "data-quality", "pandas"]
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=21"]
+
+[project.scripts]
+novatech = "novatech.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/amaral-code/novatech-data-generator"
+
+[tool.setuptools]
+packages = ["novatech"]
+
+[tool.setuptools.dynamic]
+version = { attr = "novatech.__version__" }
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
