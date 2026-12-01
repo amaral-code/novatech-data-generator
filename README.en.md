@@ -1,0 +1,80 @@
+[Português](README.md)
+
+# NovaTech Data Generator
+
+Synthetic data generator for NovaTech, a fictional B2B SaaS company: from lead to churn.
+
+## Problem
+
+CRM, analytics and data science projects need related data with history over time and real quality problems. Real customer data cannot be published, and ready-made datasets are usually a single table.
+
+## Solution
+
+One command generates 13 consistent tables, a "dirty" copy of them and an answer key of the injected errors.
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate        # Linux and macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python -m novatech --leads 8000 --seed 42
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--leads` | 8000 | number of leads, which scales everything else |
+| `--seed` | 42 | the same seed produces identical files |
+| `--start`, `--end` | 2023-01-01, 2026-11-30 | simulated period |
+| `--out` | `data` | output folder |
+
+Output: `data/clean/` (reference), `data/raw/` (dirty accounts, contacts and leads) and `data/quality_issues.csv` (answer key). 27 CSV files, about 7 MB, generated in under 1 minute.
+
+Table and column names are in English. Category values and free text are in Brazilian Portuguese.
+
+## Data model
+
+See the diagram in the [Portuguese README](README.md#modelo-de-dados): campaigns and sales reps feed leads; converted leads become accounts with contacts; accounts have opportunities (with stage history and line items), subscriptions, invoices, tickets and reviews.
+
+## Results (seed 42, 8,000 leads)
+
+| Metric | Value |
+| --- | --- |
+| Accounts / contacts | 1,653 / 3,114 |
+| Opportunities (open) | 1,894 (94) |
+| Lead conversion | 20.7% |
+| Conversion with / without demo request | 46.4% / 16.5% |
+| Conversion from referral / email | 32.9% / 16.4% |
+| Win rate: new business / expansion | 35.8% / 59.8% |
+| Median sales cycle | 34 days |
+| Customers / churned | 562 / 172 (30.6% over the period) |
+| Monthly logo churn | 2.1% |
+| MRR in November 2026 | R$ 928,579 |
+| Tickets per month: churned / retained | 0.40 / 0.24 |
+| Average rating: churned / retained | 3.43 / 3.91 |
+| Quality issues in the answer key | 4,444 |
+
+## How realism was built
+
+- **Seasonality:** strong March, August and September, weak January and December, weekends at 25% volume, 25% yearly growth.
+- **Conversion:** depends on industry, company size, seniority, channel and engagement. Lead interest is a hidden variable; only its signals are saved.
+- **Customer health:** hidden variable driving tickets, satisfaction, reviews, late payments and churn.
+- **Cross-sell:** built-in product affinities, such as Analytics with AI Assistant.
+- **Reproducibility:** one random generator per table and fixed dates, never "today".
+- **Dirt:** duplicates, wrong casing, extra spaces, mixed phone formats, missing fields and invalid emails.
+
+## Limitations
+
+- The patterns above were **programmed in**. A model trained here rediscovers them, which shows method, not a market insight.
+- Ticket and review texts are randomly combined sentences, easier than real text.
+- Emails use the reserved `.example` domain. Names and phones are fictional.
+
+## Tests
+
+```bash
+pytest
+```
+
+31 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key and reproducibility.
+
+## Stack
+
+Python 3.11, pandas, numpy, Faker, pytest.
