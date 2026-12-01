@@ -156,6 +156,7 @@ Every portfolio project uses the same fictional company and installs this packag
 | Project | What it does with the data |
 | --- | --- |
 | [sql-revops-analytics](https://github.com/amaral-code/sql-revops-analytics) | loads it into PostgreSQL (Supabase), answers 27 business questions in SQL and cleans the dirty copy, measuring precision and recall against the answer key |
+| [tableau-sales-funnel](https://github.com/amaral-code/tableau-sales-funnel) | exports the project 09 views to CSV and builds the funnel dashboard in Tableau, with 3 business recommendations computed in SQL |
 
 ## Tests
 

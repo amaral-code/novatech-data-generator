@@ -154,6 +154,7 @@ Todos os projetos do portfólio são da mesma empresa fictícia e instalam este 
 | Projeto | O que faz com os dados |
 | --- | --- |
 | [sql-revops-analytics](https://github.com/amaral-code/sql-revops-analytics) | carrega no PostgreSQL (Supabase), responde 27 perguntas de negócio em SQL e limpa a cópia suja, medindo precisão e recall contra o gabarito |
+| [tableau-sales-funnel](https://github.com/amaral-code/tableau-sales-funnel) | exporta as views do projeto 09 para CSV e monta o dashboard do funil no Tableau, com 3 recomendações de negócio calculadas em SQL |
 
 ## Testes
 
