@@ -2,6 +2,7 @@
 
 Nomes de tabelas e colunas em inglês; valores de categoria e texto livre em português.
 Datas no formato `AAAA-MM-DD`; data e hora em `AAAA-MM-DD HH:MM:SS`. Valores em R$.
+No Parquet, colunas só de data têm tipo `DATE` e data com hora `TIMESTAMP` em milissegundos; `csat` é inteiro com nulos.
 
 ## products
 | Coluna | Descrição |

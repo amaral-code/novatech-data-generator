@@ -19,6 +19,7 @@ python -m venv .venv
 .venv\Scripts\activate        # Linux and macOS: source .venv/bin/activate
 pip install -r requirements.txt
 python -m novatech --leads 8000 --seed 42
+python -m novatech --format csv parquet   # both formats
 ```
 
 | Option | Default | Meaning |
@@ -27,10 +28,23 @@ python -m novatech --leads 8000 --seed 42
 | `--seed` | 42 | the same seed produces identical files |
 | `--start`, `--end` | 2023-01-01, 2026-11-30 | simulated period |
 | `--out` | `data` | output folder |
+| `--format` | `csv` | `csv`, `parquet` or both |
 
 Output: `data/clean/` (reference), `data/raw/` (dirty accounts, contacts and leads), `data/quality_issues.csv` (answer key) and `data/relatorio.html`. 27 CSV files, about 7 MB, generated in under 1 minute. Every column is described in the [data dictionary](docs/dicionario-de-dados.md) (Portuguese).
 
 Table and column names are in English. Category values and free text are in Brazilian Portuguese.
+
+## Parquet
+
+With `--format parquet`, every table is also written as Parquet, the data lake format the AWS projects (05 and 06) will use.
+
+| Seed 42, 8,000 leads | CSV | Parquet |
+| --- | --- | --- |
+| 27 files | 7.51 MB | 2.13 MB (3.5x smaller) |
+| Read all of `leads` | 25 ms | 28 ms |
+| Read 2 columns of `leads` | 25 ms | 7 ms |
+
+The gain is in size and in reading only the needed columns, which is what Athena charges for. Reading a whole file on a laptop is a tie. Date-only columns are stored as `DATE` and date-times as millisecond timestamps, because Athena and Spark do not handle pandas' default nanoseconds well.
 
 ## Report
 
@@ -81,8 +95,8 @@ See the diagram in the [Portuguese README](README.md#modelo-de-dados): campaigns
 pytest
 ```
 
-33 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key, reproducibility and the report numbers. GitHub Actions runs them on every push.
+40 tests cover primary and foreign keys, date ordering, nothing happening after churn, business signals, the quality answer key, reproducibility in both formats, Parquet types and the report numbers. GitHub Actions runs them on every push.
 
 ## Stack
 
-Python 3.11, pandas, numpy, Faker, pytest.
+Python 3.11, pandas, numpy, Faker, pyarrow (Parquet), pytest, GitHub Actions.

@@ -19,6 +19,7 @@ python -m venv .venv
 .venv\Scripts\activate        # Linux e macOS: source .venv/bin/activate
 pip install -r requirements.txt
 python -m novatech --leads 8000 --seed 42
+python -m novatech --format csv parquet   # os dois formatos
 ```
 
 | Parâmetro | Padrão | O que faz |
@@ -27,8 +28,21 @@ python -m novatech --leads 8000 --seed 42
 | `--seed` | 42 | mesma seed gera arquivos idênticos |
 | `--start`, `--end` | 2023-01-01, 2026-11-30 | período simulado |
 | `--out` | `data` | pasta de saída |
+| `--format` | `csv` | `csv`, `parquet` ou os dois |
 
 Saída: `data/clean/` (referência), `data/raw/` (com sujeira em contas, contatos e leads), `data/quality_issues.csv` (gabarito) e `data/relatorio.html`. São 27 arquivos CSV, cerca de 7 MB, gerados em menos de 1 minuto. Cada coluna está descrita no [dicionário de dados](docs/dicionario-de-dados.md).
+
+## Parquet
+
+Com `--format parquet`, cada tabela também sai em Parquet, o formato de data lake que os projetos de AWS (05 e 06) vão usar.
+
+| Seed 42, 8.000 leads | CSV | Parquet |
+| --- | --- | --- |
+| 27 arquivos | 7,51 MB | 2,13 MB (3,5 vezes menor) |
+| Ler `leads` inteiro | 25 ms | 28 ms |
+| Ler só 2 colunas de `leads` | 25 ms | 7 ms |
+
+O ganho está no tamanho e em ler só as colunas necessárias, que é o que o Athena cobra. Lendo o arquivo inteiro num computador, o tempo empata. Colunas só de data são gravadas como `DATE`, e data com hora como timestamp em milissegundos, porque Athena e Spark não leem bem o nanossegundo padrão do pandas.
 
 ## Relatório
 
@@ -93,8 +107,8 @@ erDiagram
 pytest
 ```
 
-33 testes cobrem chaves únicas e estrangeiras, ordem das datas, nada acontecendo depois do cancelamento, sinais de negócio, gabarito de qualidade, reprodutibilidade e os números do relatório. O GitHub Actions roda tudo a cada push.
+40 testes cobrem chaves únicas e estrangeiras, ordem das datas, nada acontecendo depois do cancelamento, sinais de negócio, gabarito de qualidade, reprodutibilidade nos dois formatos, tipos do Parquet e os números do relatório. O GitHub Actions roda tudo a cada push.
 
 ## Tecnologias
 
-Python 3.11, pandas, numpy, Faker, pytest.
+Python 3.11, pandas, numpy, Faker, pyarrow (Parquet), pytest, GitHub Actions.

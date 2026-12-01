@@ -17,5 +17,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: pytest -q
       # prova que a linha de comando gera tudo, inclusive o relatório
-      - run: python -m novatech --leads 2000 --out data
-      - run: test -s data/relatorio.html && test "$(ls data/clean | wc -l)" -eq 13
+      - run: python -m novatech --leads 2000 --out data --format csv parquet
+      - run: test -s data/relatorio.html && test "$(ls data/clean/*.csv | wc -l)" -eq 13 && test "$(ls data/clean/*.parquet | wc -l)" -eq 13
