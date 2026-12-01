@@ -137,3 +137,26 @@ def test_different_seed_different_data(data):
 def test_invalid_parameters(kwargs):
     with pytest.raises(ValueError):
         Config(**kwargs)
+
+
+def test_report_numbers_come_from_the_data(data):
+    from novatech import report
+    _, issues = dirty(CFG, data)
+    m = report.metrics(data, issues)
+    leads = data["leads"]
+    assert m["conversion"] == pytest.approx((leads["status"] == "convertido").mean())
+    assert m["leads_month"].sum() == len(leads)
+    assert m["mrr"].sum() == pytest.approx(data["invoices"]["amount"].sum())
+    assert m["issues"].sum() == len(issues)
+    funnel = m["funnel"].to_numpy()
+    assert (funnel[:-1] >= funnel[1:]).all()  # funil só afunila
+    html = report.build(CFG, data, issues)
+    assert report.pct(m["conversion"]) in html
+    assert html.count("<svg") == 9
+
+
+def test_number_format_is_brazilian():
+    from novatech.report import brl, num, pct
+    assert num(1234567.891, 2) == "1.234.567,89"
+    assert pct(0.2066) == "20,7%"
+    assert brl(928579.4) == "R$ 928.579"
