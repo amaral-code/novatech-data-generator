@@ -32,11 +32,34 @@ def generate(cfg: Config) -> dict[str, pd.DataFrame]:
     }
 
 
-def write(cfg: Config, out: Path) -> dict[str, int]:
+FORMATS = ("csv", "parquet")
+
+
+def for_parquet(df: pd.DataFrame) -> pd.DataFrame:
+    """Prepara os tipos para Athena, Glue e Spark lerem sem surpresa.
+
+    Coluna só de data vira DATE, como já sai no CSV. As outras datas ficam
+    em milissegundos: o nanossegundo do pandas é lido errado ou recusado
+    por leitores mais antigos de Parquet.
+    """
+    df = df.copy()
+    for col in df.select_dtypes("datetime").columns:
+        values = df[col].dropna()
+        if (values == values.dt.normalize()).all():
+            df[col] = df[col].dt.date
+        else:
+            df[col] = df[col].astype("datetime64[ms]")
+    return df
+
+
+def write(cfg: Config, out: Path, formats=("csv",)) -> dict[str, int]:
     """Grava clean/ (referência), raw/ (com sujeira) e relatorio.html.
 
-    Devolve as linhas de cada CSV.
+    Cada tabela sai em cada formato pedido. Devolve as linhas de cada tabela.
     """
+    unknown = set(formats) - set(FORMATS)
+    if unknown or not formats:
+        raise ValueError(f"formato inválido: {sorted(unknown)}; use {', '.join(FORMATS)}")
     clean = generate(cfg)
     raw, issues = dirty(cfg, clean)
     outputs = {f"clean/{n}": df for n, df in clean.items()}
@@ -45,9 +68,11 @@ def write(cfg: Config, out: Path) -> dict[str, int]:
 
     counts = {}
     for name, df in outputs.items():
-        path = out / f"{name}.csv"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        df.to_csv(path, index=False, encoding="utf-8", lineterminator="\n")
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        if "csv" in formats:
+            df.to_csv(out / f"{name}.csv", index=False, encoding="utf-8", lineterminator="\n")
+        if "parquet" in formats:
+            for_parquet(df).to_parquet(out / f"{name}.parquet", index=False)
         counts[name] = len(df)
     html = report.build(cfg, clean, issues)
     (out / "relatorio.html").write_bytes(html.encode("utf-8"))
