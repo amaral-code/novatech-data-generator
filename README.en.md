@@ -4,7 +4,36 @@
 
 # NovaTech Data Generator
 
-Synthetic data generator for NovaTech, a fictional B2B SaaS company: from lead to churn.
+Synthetic data for NovaTech, a fictional B2B SaaS company, from lead to churn: 13 related tables, a copy with deliberate errors and a report generated on every run.
+
+![KPIs and MRR from the report generated with seed 42](docs/relatorio-topo.png)
+
+<sub>Top of the HTML report (labels in Portuguese). [See the full report](docs/relatorio.png).</sub>
+
+## At a glance
+
+- **13 consistent tables:** leads, accounts, contacts, opportunities with stage history, subscriptions, invoices, tickets and reviews in Portuguese.
+- **Real business signals in the data:** seasonality, conversion driven by profile and engagement, unhappy customers who open more tickets and churn more.
+- **Dirty copy with an answer key:** 4,444 logged issues (duplicates, malformed phones, invalid emails) to practice data quality.
+- **CSV or Parquet**, pip-installable, and byte-identical files for the same seed.
+
+## Results (seed 42, 8,000 leads)
+
+| Metric | Value |
+| --- | --- |
+| Accounts / contacts | 1,653 / 3,114 |
+| Opportunities (open) | 1,894 (94) |
+| Lead conversion | 20.7% |
+| Conversion with / without demo request | 46.4% / 16.5% |
+| Conversion from referral / email | 32.9% / 16.4% |
+| Win rate: new business / expansion | 35.8% / 59.8% |
+| Median sales cycle | 34 days |
+| Customers / churned | 562 / 172 (30.6% over the period) |
+| Monthly logo churn | 2.1% |
+| MRR in November 2026 | R$ 928,579 |
+| Tickets per month: churned / retained | 0.40 / 0.24 |
+| Average rating: churned / retained | 3.43 / 3.91 |
+| Quality issues in the answer key | 4,444 |
 
 ## Problem
 
@@ -12,7 +41,7 @@ CRM, analytics and data science projects need related data with history over tim
 
 ## Solution
 
-One command generates 13 consistent tables, a "dirty" copy of them and an answer key of the injected errors.
+One command generates the 13 tables, the dirty copy, the answer key and the report.
 
 ### Install as a package
 
@@ -45,6 +74,28 @@ Output: `data/clean/` (reference), `data/raw/` (dirty accounts, contacts and lea
 
 Table and column names are in English. Category values and free text are in Brazilian Portuguese.
 
+### Report
+
+`data/relatorio.html` is a single file with no dependencies or internet access, with 5 KPIs and 9 charts computed from the generated tables: MRR, leads per month, conversion by channel, funnel, churned vs retained and the injected dirt. Hover the charts for values; each one also has a table view.
+
+## Data model
+
+```mermaid
+erDiagram
+    campaigns ||--o{ leads : attracts
+    sales_reps ||--o{ leads : owns
+    leads ||--o| accounts : converts
+    accounts ||--o{ contacts : has
+    accounts ||--o{ opportunities : negotiates
+    opportunities ||--o{ opportunity_stage_history : moves_through
+    opportunities ||--o{ opportunity_line_items : contains
+    products ||--o{ opportunity_line_items : sold_as
+    opportunities ||--o{ subscriptions : creates
+    accounts ||--o{ invoices : pays
+    accounts ||--o{ tickets : opens
+    accounts ||--o{ reviews : writes
+```
+
 ## Parquet
 
 With `--format parquet`, every table is also written as Parquet, the data lake format the AWS projects (05 and 06) will use.
@@ -56,34 +107,6 @@ With `--format parquet`, every table is also written as Parquet, the data lake f
 | Read 2 columns of `leads` | 25 ms | 7 ms |
 
 The gain is in size and in reading only the needed columns, which is what Athena charges for. Reading a whole file on a laptop is a tie. Date-only columns are stored as `DATE` and date-times as millisecond timestamps, because Athena and Spark do not handle pandas' default nanoseconds well.
-
-## Report
-
-Every run writes `data/relatorio.html`: a single file with no dependencies or internet access, with KPIs and charts computed from the generated tables. Hover the charts for values; each one also has a table view.
-
-![Report generated with seed 42](docs/relatorio.png)
-
-## Data model
-
-See the diagram in the [Portuguese README](README.md#modelo-de-dados): campaigns and sales reps feed leads; converted leads become accounts with contacts; accounts have opportunities (with stage history and line items), subscriptions, invoices, tickets and reviews.
-
-## Results (seed 42, 8,000 leads)
-
-| Metric | Value |
-| --- | --- |
-| Accounts / contacts | 1,653 / 3,114 |
-| Opportunities (open) | 1,894 (94) |
-| Lead conversion | 20.7% |
-| Conversion with / without demo request | 46.4% / 16.5% |
-| Conversion from referral / email | 32.9% / 16.4% |
-| Win rate: new business / expansion | 35.8% / 59.8% |
-| Median sales cycle | 34 days |
-| Customers / churned | 562 / 172 (30.6% over the period) |
-| Monthly logo churn | 2.1% |
-| MRR in November 2026 | R$ 928,579 |
-| Tickets per month: churned / retained | 0.40 / 0.24 |
-| Average rating: churned / retained | 3.43 / 3.91 |
-| Quality issues in the answer key | 4,444 |
 
 ## How realism was built
 

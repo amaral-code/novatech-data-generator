@@ -4,7 +4,36 @@
 
 # NovaTech Data Generator
 
-Gerador de dados sintéticos de uma empresa SaaS B2B fictícia, a NovaTech: do lead ao cancelamento.
+Dados sintéticos de uma empresa SaaS B2B fictícia, a NovaTech, do lead ao cancelamento: 13 tabelas relacionadas, uma cópia com erros de propósito e um relatório gerado a cada execução.
+
+![Indicadores e MRR do relatório gerado com seed 42](docs/relatorio-topo.png)
+
+<sub>Topo do relatório HTML. [Ver o relatório inteiro](docs/relatorio.png).</sub>
+
+## Em resumo
+
+- **13 tabelas coerentes:** leads, contas, contatos, oportunidades com histórico de etapas, assinaturas, faturas, tickets e avaliações em português.
+- **Sinais de negócio de verdade nos dados:** sazonalidade, conversão por perfil e engajamento, cliente insatisfeito que abre mais tickets e cancela mais.
+- **Cópia suja com gabarito:** 4.444 problemas registrados (duplicatas, telefones fora do padrão, e-mails inválidos) para praticar qualidade de dados.
+- **CSV ou Parquet**, instalável por pip, e arquivos idênticos byte a byte com a mesma seed.
+
+## Resultado (seed 42, 8.000 leads)
+
+| Métrica | Valor |
+| --- | --- |
+| Contas / contatos | 1.653 / 3.114 |
+| Oportunidades (abertas) | 1.894 (94) |
+| Conversão de lead | 20,7% |
+| Conversão com demonstração pedida / sem | 46,4% / 16,5% |
+| Conversão por indicação / por e-mail | 32,9% / 16,4% |
+| Taxa de ganho: novo negócio / expansão | 35,8% / 59,8% |
+| Ciclo de venda mediano | 34 dias |
+| Clientes / cancelados | 562 / 172 (30,6% no período) |
+| Churn mensal de clientes | 2,1% |
+| MRR em novembro de 2026 | R$ 928.579 |
+| Tickets por mês: quem cancelou / quem ficou | 0,40 / 0,24 |
+| Nota média: quem cancelou / quem ficou | 3,43 / 3,91 |
+| Problemas de qualidade no gabarito | 4.444 |
 
 ## Problema
 
@@ -12,7 +41,7 @@ Projetos de CRM, análise e ciência de dados precisam de dados relacionados ent
 
 ## Solução
 
-Um comando gera 13 tabelas coerentes, uma cópia "suja" delas e um gabarito dos erros injetados.
+Um comando gera as 13 tabelas, a cópia suja, o gabarito dos erros e o relatório.
 
 ### Instalar como pacote
 
@@ -43,23 +72,9 @@ python -m novatech --format csv parquet   # os dois formatos
 
 Saída: `data/clean/` (referência), `data/raw/` (com sujeira em contas, contatos e leads), `data/quality_issues.csv` (gabarito) e `data/relatorio.html`. São 27 arquivos CSV, cerca de 7 MB, gerados em menos de 1 minuto. Cada coluna está descrita no [dicionário de dados](docs/dicionario-de-dados.md).
 
-## Parquet
+### Relatório
 
-Com `--format parquet`, cada tabela também sai em Parquet, o formato de data lake que os projetos de AWS (05 e 06) vão usar.
-
-| Seed 42, 8.000 leads | CSV | Parquet |
-| --- | --- | --- |
-| 27 arquivos | 7,51 MB | 2,13 MB (3,5 vezes menor) |
-| Ler `leads` inteiro | 25 ms | 28 ms |
-| Ler só 2 colunas de `leads` | 25 ms | 7 ms |
-
-O ganho está no tamanho e em ler só as colunas necessárias, que é o que o Athena cobra. Lendo o arquivo inteiro num computador, o tempo empata. Colunas só de data são gravadas como `DATE`, e data com hora como timestamp em milissegundos, porque Athena e Spark não leem bem o nanossegundo padrão do pandas.
-
-## Relatório
-
-Cada execução grava `data/relatorio.html`: um arquivo só, sem dependência nem internet, com os indicadores e os gráficos calculados das tabelas geradas. Passe o mouse nos gráficos para ver os valores; cada um tem também a versão em tabela.
-
-![Relatório gerado com seed 42](docs/relatorio.png)
+`data/relatorio.html` é um arquivo só, sem dependência nem internet, com 5 indicadores e 9 gráficos calculados das tabelas geradas: MRR, leads por mês, conversão por canal, funil, quem cancelou x quem ficou e a sujeira injetada. Passe o mouse nos gráficos para ver os valores; cada um tem também a versão em tabela.
 
 ## Modelo de dados
 
@@ -79,23 +94,17 @@ erDiagram
     accounts ||--o{ reviews : avalia
 ```
 
-## Resultado (seed 42, 8.000 leads)
+## Parquet
 
-| Métrica | Valor |
-| --- | --- |
-| Contas / contatos | 1.653 / 3.114 |
-| Oportunidades (abertas) | 1.894 (94) |
-| Conversão de lead | 20,7% |
-| Conversão com demonstração pedida / sem | 46,4% / 16,5% |
-| Conversão por indicação / por e-mail | 32,9% / 16,4% |
-| Taxa de ganho: novo negócio / expansão | 35,8% / 59,8% |
-| Ciclo de venda mediano | 34 dias |
-| Clientes / cancelados | 562 / 172 (30,6% no período) |
-| Churn mensal de clientes | 2,1% |
-| MRR em novembro de 2026 | R$ 928.579 |
-| Tickets por mês: quem cancelou / quem ficou | 0,40 / 0,24 |
-| Nota média: quem cancelou / quem ficou | 3,43 / 3,91 |
-| Problemas de qualidade no gabarito | 4.444 |
+Com `--format parquet`, cada tabela também sai em Parquet, o formato de data lake que os projetos de AWS (05 e 06) vão usar.
+
+| Seed 42, 8.000 leads | CSV | Parquet |
+| --- | --- | --- |
+| 27 arquivos | 7,51 MB | 2,13 MB (3,5 vezes menor) |
+| Ler `leads` inteiro | 25 ms | 28 ms |
+| Ler só 2 colunas de `leads` | 25 ms | 7 ms |
+
+O ganho está no tamanho e em ler só as colunas necessárias, que é o que o Athena cobra. Lendo o arquivo inteiro num computador, o tempo empata. Colunas só de data são gravadas como `DATE`, e data com hora como timestamp em milissegundos, porque Athena e Spark não leem bem o nanossegundo padrão do pandas.
 
 ## Como o realismo foi construído
 
