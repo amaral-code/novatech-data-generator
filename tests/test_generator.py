@@ -210,6 +210,7 @@ SQL_DIR = Path(__file__).parents[1] / "sql"
 @pytest.fixture(scope="module")
 def db(data, tmp_path_factory):
     import sqlite3
+
     from novatech.database import write_sqlite
     raw, issues = dirty(CFG, data)
     path = tmp_path_factory.mktemp("banco") / "novatech.db"

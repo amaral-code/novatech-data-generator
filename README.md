@@ -1,6 +1,6 @@
 [English](README.en.md)
 
-[![CI](https://github.com/amaral-code/novatech-data-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/novatech-data-generator/actions/workflows/ci.yml)
+[![CI](https://github.com/amaral-code/novatech-data-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/amaral-code/novatech-data-generator/actions/workflows/ci.yml) [![Release](https://github.com/amaral-code/novatech-data-generator/actions/workflows/release.yml/badge.svg)](https://github.com/amaral-code/novatech-data-generator/actions/workflows/release.yml) [![Versão](https://img.shields.io/github/v/release/amaral-code/novatech-data-generator)](https://github.com/amaral-code/novatech-data-generator/releases)
 
 # NovaTech Data Generator
 
@@ -167,3 +167,14 @@ pytest
 ## Tecnologias
 
 Python 3.11, SQL (SQLite), pandas, numpy, Faker, pyarrow (Parquet), pytest, GitHub Actions.
+
+## CI/CD
+
+| Workflow | Quando | O que faz |
+| --- | --- | --- |
+| CI (`ci.yml`) | push e pull request | lint com ruff; matriz Python 3.11 a 3.13, testes, geração completa e instalação como usuário |
+| Release (`release.yml`) | tag `v*` | roda os testes de novo, gera o pacote Python (wheel e sdist) e os dados em CSV, Parquet e SQLite e publica a release sozinho |
+| Dependabot | todo mês | pull request para atualizar actions e dependências; o CI decide se entra |
+
+Nova versão: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+

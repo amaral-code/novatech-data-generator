@@ -1,0 +1,37 @@
+name: Release
+
+# CD: cada tag vX.Y.Z roda os testes de novo, gera os entregáveis e publica a release sozinha.
+# Entregável: o pacote Python (wheel e sdist) e os dados de 8.000 leads em CSV, Parquet e SQLite.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt build
+      - run: pytest -q
+      # a tag precisa ser a versão do pacote: v1.1.1 publica novatech 1.1.1, e não um 1.1.0 renomeado
+      - run: test "v$(python -c 'import novatech; print(novatech.__version__)')" = "$GITHUB_REF_NAME"
+      - run: python -m build
+      - run: python -m novatech --out pacote --format csv parquet sqlite
+      - run: cd pacote && zip -qr ../dados-novatech.zip .
+      # cria a release da tag com as notas dos commits; se ela já existe, só troca os arquivos
+      - name: Publicar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* dados-novatech.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* dados-novatech.zip --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
