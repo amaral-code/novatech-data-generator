@@ -1,0 +1,7 @@
+caso,resultado,detalhe,onde
+1 lead,erro,KeyError: 'stage',novatech/customers.py:20 (nenhuma oportunidade: DataFrame sem colunas)
+10 leads,erro,TypeError: Cannot cast DatetimeArray to dtype float64,novatech/customers.py:104 (ninguém cancelou)
+100 leads,ok,,
+período de 31 dias,erro,TypeError: Invalid comparison between dtype=datetime64[us] and ndarray,novatech/customers.py:106 (ninguém cancelou)
+período de 2 dias,erro,KeyError: 'stage',novatech/customers.py:20 (nenhuma oportunidade: DataFrame sem colunas)
+100 leads em 31 dias,erro,TypeError: Invalid comparison between dtype=datetime64[us] and ndarray,novatech/customers.py:106 (ninguém cancelou)
