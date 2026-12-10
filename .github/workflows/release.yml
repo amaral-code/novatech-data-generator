@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # a checagem do contrato lê o esquema da tag anterior
       - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
@@ -22,6 +24,12 @@ jobs:
       - run: pytest -q
       # a tag precisa ser a versão do pacote: v1.1.1 publica novatech 1.1.1, e não um 1.1.0 renomeado
       - run: test "v$(python -c 'import novatech; print(novatech.__version__)')" = "$GITHUB_REF_NAME"
+      # coluna renomeada, removida ou com tipo trocado quebra os 18 projetos que usam o pacote: exige versão major
+      - name: Versão compatível com o contrato de esquema
+        run: |
+          git fetch --tags --quiet
+          anterior=$(git tag --list 'v*' --sort=-v:refname | grep -vx "$GITHUB_REF_NAME" | head -1)
+          if [ -n "$anterior" ]; then python -m novatech.contrato --release "$anterior" "$GITHUB_REF_NAME"; fi
       - run: python -m build
       - run: python -m novatech --out pacote --format csv parquet sqlite
       - run: cd pacote && zip -qr ../dados-novatech.zip .

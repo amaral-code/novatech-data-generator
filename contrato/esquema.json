@@ -1,0 +1,128 @@
+{
+  "accounts": {
+    "account_id": "str",
+    "source_lead_id": "str",
+    "name": "str",
+    "industry": "str",
+    "company_size": "str",
+    "employees": "int64",
+    "city": "str",
+    "state": "str",
+    "owner_rep_id": "str",
+    "created_date": "datetime"
+  },
+  "campaigns": {
+    "campaign_id": "str",
+    "name": "str",
+    "channel": "str",
+    "start_date": "datetime",
+    "end_date": "datetime",
+    "cost": "float64"
+  },
+  "contacts": {
+    "contact_id": "str",
+    "account_id": "str",
+    "first_name": "str",
+    "last_name": "str",
+    "email": "str",
+    "phone": "str",
+    "seniority": "str",
+    "is_primary": "bool",
+    "created_date": "datetime"
+  },
+  "invoices": {
+    "invoice_id": "str",
+    "account_id": "str",
+    "invoice_date": "datetime",
+    "amount": "float64",
+    "status": "str"
+  },
+  "leads": {
+    "lead_id": "str",
+    "created_date": "datetime",
+    "first_name": "str",
+    "last_name": "str",
+    "email": "str",
+    "phone": "str",
+    "company": "str",
+    "industry": "str",
+    "company_size": "str",
+    "seniority": "str",
+    "state": "str",
+    "channel": "str",
+    "campaign_id": "str",
+    "owner_rep_id": "str",
+    "page_views": "int64",
+    "email_opens": "int64",
+    "attended_webinar": "int64",
+    "requested_demo": "int64",
+    "status": "str",
+    "converted_date": "datetime"
+  },
+  "opportunities": {
+    "opportunity_id": "str",
+    "account_id": "str",
+    "rep_id": "str",
+    "type": "str",
+    "created_date": "datetime",
+    "stage": "str",
+    "expected_close_date": "datetime",
+    "closed_date": "datetime",
+    "amount": "float64",
+    "loss_reason": "str"
+  },
+  "opportunity_line_items": {
+    "line_item_id": "str",
+    "opportunity_id": "str",
+    "product_id": "str",
+    "monthly_price": "float64",
+    "discount": "float64"
+  },
+  "opportunity_stage_history": {
+    "opportunity_id": "str",
+    "stage": "str",
+    "entered_date": "datetime"
+  },
+  "products": {
+    "product_id": "str",
+    "name": "str",
+    "category": "str",
+    "monthly_price": "float64"
+  },
+  "reviews": {
+    "review_id": "str",
+    "account_id": "str",
+    "review_date": "datetime",
+    "rating": "int64",
+    "text": "str"
+  },
+  "sales_reps": {
+    "rep_id": "str",
+    "name": "str",
+    "email": "str",
+    "region": "str",
+    "skill": "float64"
+  },
+  "subscriptions": {
+    "subscription_id": "str",
+    "account_id": "str",
+    "product_id": "str",
+    "opportunity_id": "str",
+    "start_date": "datetime",
+    "end_date": "datetime",
+    "mrr": "float64",
+    "status": "str"
+  },
+  "tickets": {
+    "ticket_id": "str",
+    "account_id": "str",
+    "opened_at": "datetime",
+    "closed_at": "datetime",
+    "category": "str",
+    "priority": "str",
+    "subject": "str",
+    "description": "str",
+    "status": "str",
+    "csat": "Int64"
+  }
+}
