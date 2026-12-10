@@ -35,6 +35,11 @@ jobs:
       # prova que a linha de comando gera tudo, inclusive o relatório
       - run: python -m novatech --leads 2000 --out data --format csv parquet sqlite
       - run: test -s data/relatorio.html && test "$(ls data/clean/*.csv | wc -l)" -eq 13 && test "$(ls data/clean/*.parquet | wc -l)" -eq 13 && test -s data/novatech.db
+      # mesma seed, mesmos bytes em outro sistema: os hashes foram gravados no Windows e são conferidos aqui, no Linux
+      - name: Arquivos idênticos aos gerados no Windows
+        run: |
+          python -m novatech --leads 2000 --seed 42 --out mesma-seed
+          cd mesma-seed && sha256sum -c ../contrato/sha256_seed42_2000leads.txt --quiet
 
   # instala como um usuário faria, fora da pasta do código
   install:
