@@ -119,4 +119,8 @@ def opportunities(cfg: Config, accounts: pd.DataFrame, reps: pd.DataFrame,
     line_items = pd.DataFrame(items, columns=["opportunity_id", "product_id",
                                               "monthly_price", "discount"])
     line_items.insert(0, "line_item_id", make_ids("LIN", len(line_items)))
-    return pd.DataFrame(opps), stage_history, line_items
+    # colunas explícitas: com poucos leads pode não haver nenhuma oportunidade,
+    # e um DataFrame vazio sem colunas quebrava as tabelas seguintes
+    columns = ["opportunity_id", "account_id", "rep_id", "type", "created_date", "stage",
+               "expected_close_date", "closed_date", "amount", "loss_reason"]
+    return pd.DataFrame(opps, columns=columns), stage_history, line_items

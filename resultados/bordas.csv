@@ -1,0 +1,7 @@
+caso,resultado,detalhe,leads,contas,faturas
+1 lead,ok,"tabelas vazias: accounts, contacts, opportunities, opportunity_stage_history, opportunity_line_items, subscriptions, invoices, tickets, reviews",1,0,0
+10 leads,ok,"tabelas vazias: tickets, reviews",10,4,3
+100 leads,ok,,100,16,176
+período de 31 dias,ok,"tabelas vazias: subscriptions, invoices, tickets, reviews",8000,692,0
+período de 2 dias,ok,"tabelas vazias: accounts, contacts, opportunities, opportunity_stage_history, opportunity_line_items, subscriptions, invoices, tickets, reviews",8000,0,0
+100 leads em 31 dias,ok,"tabelas vazias: subscriptions, invoices, tickets, reviews",100,4,0

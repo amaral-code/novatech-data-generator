@@ -223,7 +223,31 @@ def card(title, note, body, wide=False) -> str:
 
 # ---------- página ----------
 
+def insufficient(t: dict[str, pd.DataFrame]) -> str | None:
+    """O relatório conta uma história de pelo menos um ano de faturamento, com
+    clientes que ficaram e que cancelaram. Sem isso, diz por que está vazio."""
+    inv = t["invoices"]
+    if inv.empty:
+        return "nenhum lead virou cliente, então não há faturas"
+    years = inv["invoice_date"].dt.year
+    if years.nunique() < 2:
+        return "o faturamento não chega a passar de um ano para o outro"
+    churned = t["subscriptions"]["status"].eq("cancelada")
+    if churned.all() or not churned.any():
+        return "não há clientes nos dois grupos, os que ficaram e os que cancelaram"
+    if t["leads"]["requested_demo"].nunique() < 2:
+        return "não há leads com e sem pedido de demonstração"
+    return None
+
+
 def build(cfg: Config, t: dict[str, pd.DataFrame], issues: pd.DataFrame) -> str:
+    reason = insufficient(t)
+    if reason:
+        return (
+            '<!DOCTYPE html>\n<html lang="pt-BR"><meta charset="utf-8">'
+            "<title>NovaTech · relatório dos dados gerados</title>"
+            f"<p>Relatório não gerado: {escape(reason)}. As tabelas foram gravadas; "
+            f"aumente --leads ({num(len(t['leads']))} agora) ou o período.</p></html>\n")
     m = metrics(t, issues)
 
     kpis = [

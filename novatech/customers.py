@@ -101,6 +101,9 @@ def customers(cfg: Config, opportunities: pd.DataFrame, line_items: pd.DataFrame
 def drop_after_churn(opportunities, history, line_items, subscriptions):
     """Remove oportunidades criadas depois que a conta cancelou."""
     churn = subscriptions.dropna(subset=["end_date"]).groupby("account_id")["end_date"].first()
+    if churn.empty or opportunities.empty:
+        # período curto ou poucos leads: ninguém cancelou, nada a remover
+        return opportunities, history, line_items
     limit = opportunities["account_id"].map(churn)
     gone = limit.notna() & (
         (opportunities["created_date"] >= limit)
