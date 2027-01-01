@@ -1,4 +1,4 @@
-Faker==40.63.0
+Faker==40.83.0
 numpy==2.4.6
 pandas==3.1.2
 pyarrow==26.0.1
